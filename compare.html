@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>다중능력 선천·후천 비교 분석</title>
+<style>
+  :root{
+    --bg:#FFFBF2; --paper:#FFFFFF; --ink:#3B3F52; --soft:#8A8FA8;
+    --tang:#FF8A5C; --tang-deep:#F0703F;
+    --sun:#FFC94D;
+    --teal:#3FB8AB; --teal-deep:#2A9489;
+    --grape:#9B7EDC; --grape-deep:#7B5FC4;
+    --mint:#7CC98F;
+    --line:#F0E6D6; --line-2:#E8E2D4;
+    --shadow:0 10px 28px rgba(120,90,40,.10);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:
+      radial-gradient(420px 420px at 88% -6%, rgba(255,201,77,.22), transparent 70%),
+      radial-gradient(520px 520px at -8% 16%, rgba(63,184,171,.13), transparent 70%),
+      radial-gradient(460px 460px at 104% 78%, rgba(155,126,220,.12), transparent 70%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Apple SD Gothic Neo','Pretendard','Malgun Gothic','Noto Sans KR',sans-serif;
+    min-height:100vh; line-height:1.65;
+  }
+  .wrap{max-width:960px; margin:0 auto; padding:34px 20px 90px;}
+
+  /* ── 헤더 ───────────────────── */
+  header{text-align:center; margin-bottom:24px;}
+  .badge-top{display:inline-block; background:#FFF1E6; color:var(--tang-deep); border:1.5px solid #FFD9C2;
+    border-radius:99px; padding:6px 18px; font-size:12.5px; font-weight:800; letter-spacing:.12em; margin-bottom:14px;}
+  h1{font-size:clamp(24px,4.4vw,34px); font-weight:900; letter-spacing:-.01em; color:#33374B;}
+  h1 .hl-i{color:var(--grape);} h1 .hl-a{color:var(--teal);} h1 .x{color:var(--sun); margin:0 4px;}
+  .subtitle{color:var(--soft); font-size:14px; margin-top:8px;}
+
+  /* ── 스테퍼 ─────────────────── */
+  .stepper{display:flex; justify-content:center; margin:24px auto 28px; max-width:700px;}
+  .step{flex:1; text-align:center; position:relative; padding-top:34px; color:#B6BACB; font-size:13px; font-weight:700;}
+  .step::before{content:''; position:absolute; top:13px; left:0; right:0; height:3px; background:#F1EADC; border-radius:3px;}
+  .step:first-child::before{left:50%;} .step:last-child::before{right:50%;}
+  .step .dot{position:absolute; top:5px; left:50%; transform:translateX(-50%); width:19px; height:19px; border-radius:50%;
+    background:#fff; border:3px solid #E5DECE; z-index:1; transition:all .2s;}
+  .step.active{color:var(--tang-deep);}
+  .step.active .dot{background:var(--tang); border-color:var(--tang); box-shadow:0 0 0 5px rgba(255,138,92,.2);}
+  .step.done{color:var(--teal);}
+  .step.done .dot{background:var(--teal); border-color:var(--teal);}
+
+  /* ── 패널 공통 ───────────────── */
+  .panel{background:var(--paper); border:1.5px solid var(--line); border-radius:22px;
+    padding:30px 28px; margin-bottom:20px; box-shadow:var(--shadow);}
+  .panel h2{font-size:19px; font-weight:900; margin-bottom:6px; color:#33374B;}
+  .panel h2 .ic{margin-right:8px;}
+  .panel .desc{color:var(--soft); font-size:13.5px; margin-bottom:22px;}
+  .hidden{display:none !important;}
+
+  label{font-size:13px; color:var(--soft); font-weight:700; display:block; margin-bottom:7px;}
+  input[type=text], input[type=number], textarea{
+    background:#FFFDF8; border:2px solid var(--line-2); color:var(--ink);
+    border-radius:12px; padding:12px 14px; font-size:15px; width:100%; outline:none; transition:border-color .15s;
+    font-family:inherit;}
+  input:focus, textarea:focus{border-color:var(--tang);}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media(max-width:600px){.grid2{grid-template-columns:1fr;}}
+
+  /* 버전 선택 카드 */
+  .ver-cards{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:4px;}
+  @media(max-width:600px){.ver-cards{grid-template-columns:1fr;}}
+  .ver-card{border:2.5px solid var(--line-2); background:#FFFDF8; border-radius:18px; padding:20px 18px;
+    cursor:pointer; text-align:center; transition:all .15s;}
+  .ver-card:hover{border-color:#D9CFBC;}
+  .ver-card .vi{font-size:30px; margin-bottom:6px;}
+  .ver-card .vt{font-size:16px; font-weight:900;}
+  .ver-card .vs{font-size:12px; color:var(--soft); font-weight:600; margin-top:3px;}
+  .ver-card.on{border-color:var(--tang); background:#FFF4EC; box-shadow:0 6px 16px rgba(255,138,92,.18);}
+  .ver-card.on .vt{color:var(--tang-deep);}
+
+  /* ── 버튼 ──────────────────── */
+  .btn{display:inline-block; border:none; cursor:pointer; border-radius:14px; font-size:15.5px; font-weight:800;
+    padding:14px 32px; transition:transform .12s ease, box-shadow .12s ease; font-family:inherit;}
+  .btn:focus-visible{outline:3px solid var(--sun); outline-offset:2px;}
+  .btn-main{background:linear-gradient(135deg,#FFA168,var(--tang)); color:#fff; box-shadow:0 6px 16px rgba(255,138,92,.35);}
+  .btn-main:hover{transform:translateY(-2px); box-shadow:0 10px 22px rgba(255,138,92,.45);}
+  .btn-ghost{background:#fff; border:2px solid var(--line-2); color:var(--soft);}
+  .btn-ghost:hover{color:var(--ink); border-color:#CFC8B8;}
+  .btn-sm{padding:10px 20px; font-size:13.5px; border-radius:11px;}
+  .btn-teal{background:linear-gradient(135deg,#5ECBBF,var(--teal)); color:#fff; box-shadow:0 5px 14px rgba(63,184,171,.3);}
+  .btn-teal:hover{transform:translateY(-1px);}
+  .btn-row{display:flex; justify-content:space-between; gap:12px; margin-top:26px; flex-wrap:wrap;}
+  .btn[disabled]{opacity:.45; cursor:not-allowed; transform:none !important; box-shadow:none !important;}
+
+  /* ── 빠른 입력 박스 ─────────────── */
+  .quick-box{border:2px dashed #BCE0DB; background:#F4FBFA; border-radius:16px; padding:18px 20px; margin-bottom:22px;}
+  .quick-box h3{font-size:14.5px; font-weight:900; color:var(--teal-deep); margin-bottom:6px;}
+  .quick-box .qd{font-size:12.5px; color:var(--soft); margin-bottom:12px; line-height:1.7;}
+  .quick-box .qd code{background:#fff; border:1px solid #D8EEEB; border-radius:6px; padding:1px 7px; font-size:12px; color:var(--teal-deep); font-weight:700;}
+  .quick-box textarea{min-height:64px; font-size:14px; resize:vertical; background:#fff;}
+  .quick-actions{display:flex; gap:10px; margin-top:10px; flex-wrap:wrap; align-items:center;}
+  .file-label{font-size:12.5px; font-weight:700; color:var(--soft); cursor:pointer; border:2px solid var(--line-2);
+    background:#fff; border-radius:11px; padding:9px 16px; transition:border-color .15s;}
+  .file-label:hover{border-color:#CFC8B8; color:var(--ink);}
+  .quick-msg{font-size:12.5px; font-weight:700; margin-top:8px;}
+  .quick-msg.ok{color:var(--teal-deep);} .quick-msg.err{color:#E0633A;}
+  .link-badge{border:2px solid #BCE6DF; background:#EFFAF8; color:var(--teal-deep);
+    border-radius:14px; padding:13px 18px; font-size:13.5px; font-weight:800; margin-bottom:20px;}
+
+  /* ── 선천 입력 표 ───────────────── */
+  .innate-row{display:grid; grid-template-columns:110px 1fr 116px; gap:14px; align-items:center;
+    padding:11px 6px; border-bottom:1.5px dashed var(--line);}
+  .innate-row:last-of-type{border-bottom:none;}
+  .innate-name{font-size:15px; font-weight:800; white-space:nowrap;}
+  .innate-name span{margin-right:6px; font-size:17px;}
+  .seg{display:flex; gap:8px;}
+  .seg button{flex:1; padding:9px 0; border-radius:12px; border:2px solid var(--line-2); background:#fff;
+    color:#A8ACBE; font-size:14.5px; cursor:pointer; font-weight:800; transition:all .12s; font-family:inherit;}
+  .seg button:hover{border-color:#CFC8B8; color:var(--ink);}
+  .seg button.sel-강{background:#FFF1E6; border-color:var(--tang); color:var(--tang-deep);}
+  .seg button.sel-중{background:#FFF8E0; border-color:var(--sun); color:#B8860B;}
+  .seg button.sel-약{background:#F2F3F8; border-color:#B6BACB; color:#6B7088;}
+  .innate-score input{text-align:center;}
+  @media(max-width:640px){
+    .innate-row{grid-template-columns:92px 1fr;}
+    .innate-score{grid-column:2;}
+  }
+
+  /* ── 설문 ──────────────────── */
+  .progress-bar{position:sticky; top:10px; z-index:5; background:rgba(255,255,255,.94); backdrop-filter:blur(6px);
+    border:1.5px solid var(--line); border-radius:16px; padding:12px 18px; margin-bottom:18px;
+    display:flex; align-items:center; gap:14px; box-shadow:var(--shadow);}
+  .progress-track{flex:1; height:12px; background:#F4EEDF; border-radius:99px; overflow:hidden;}
+  .progress-fill{height:100%; width:0%; background:linear-gradient(90deg,var(--sun),var(--tang)); border-radius:99px; transition:width .3s;}
+  .progress-num{font-size:14px; color:var(--tang-deep); font-weight:900; min-width:66px; text-align:right;}
+  .q-card{background:#FFFDF8; border:2px solid var(--line); border-radius:18px; padding:22px 24px; margin-bottom:13px; transition:border-color .2s;}
+  .q-card.answered{border-color:#BCE6DF; background:#FCFFFE;}
+  .q-text{font-size:19px; font-weight:800; line-height:1.55; color:#2E3247; margin-bottom:14px;}
+  .q-text b{display:inline-block; background:var(--sun); color:#7A5800; border-radius:9px; padding:2px 10px; margin-right:10px; font-size:14px; vertical-align:2px;}
+  .likert{display:flex; gap:7px;}
+  .likert button{flex:1; padding:7px 4px; border-radius:11px; border:1.5px solid var(--line-2);
+    background:#fff; color:#9A9FB2; font-size:12px; font-weight:700; cursor:pointer; transition:all .12s; line-height:1.3; font-family:inherit;
+    display:flex; align-items:center; justify-content:center; gap:5px;}
+  .likert button .fc{font-size:15px; filter:grayscale(.6); transition:filter .12s, transform .12s;}
+  .likert button:hover{border-color:var(--sun); color:var(--ink);}
+  .likert button:hover .fc{filter:none;}
+  .likert button.on{background:#FFF4DC; border-color:var(--sun); color:#7A5800; font-weight:800;}
+  .likert button.on .fc{filter:none; transform:scale(1.15);}
+  @media(max-width:560px){.likert{flex-wrap:wrap;} .likert button{flex:1 1 30%;}}
+
+  /* ── 결과 ──────────────────── */
+  .result-head{text-align:center; padding:32px 20px 26px;
+    background:linear-gradient(135deg,#FFF7EA, #F2FBF9); border-color:#F4E3C8;}
+  .result-head .stu{font-size:clamp(22px,4vw,30px); font-weight:900;}
+  .result-head .stu b{color:var(--tang-deep);}
+  .summary-chips{display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:16px;}
+  .chip{border-radius:99px; padding:8px 18px; font-size:13.5px; font-weight:800; border:2px solid;}
+  .chip.t-developed{color:#C07A12; border-color:#FFD98E; background:#FFF6E2;}
+  .chip.t-latent{color:#7B5FC4; border-color:#D6C8F5; background:#F0EAFB;}
+  .chip.t-effort{color:#E0633A; border-color:#FFC9B2; background:#FFF0E8;}
+  .chip.t-maintain{color:#4D9A60; border-color:#BFE5C8; background:#EFFAF1;}
+
+  /* ── 우월순위 비교 차트 (아이파스형) ── */
+  .rk-table{border:2px solid var(--line); border-radius:16px; overflow:hidden;}
+  .rk-head{display:grid; grid-template-columns:92px 112px 64px 48px 1fr 118px; gap:0;
+    background:#FFF4E2; border-bottom:2px solid var(--line); font-size:12.5px; font-weight:900; color:#9A6E1E;}
+  .rk-head>div{padding:10px 8px; text-align:center;}
+  .rk-group{display:grid; grid-template-columns:92px 1fr 118px; border-bottom:1.5px solid var(--line); background:#fff;}
+  .rk-group:nth-child(odd){background:#FFFDF8;}
+  .rk-group:last-child{border-bottom:none;}
+  .rk-domain{display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-size:14px; font-weight:900; border-right:1.5px dashed var(--line); padding:8px 4px;}
+  .rk-domain .de{font-size:19px;}
+  .rk-lines{display:flex; flex-direction:column;}
+  .rk-line{display:grid; grid-template-columns:112px 64px 48px 1fr; gap:0; align-items:center; padding:7px 0;}
+  .rk-line + .rk-line{border-top:1px dashed #F2EBDD;}
+  .rk-test{font-size:11.5px; font-weight:800; text-align:center; line-height:1.4;}
+  .rk-test .tn{color:var(--grape-deep);} .rk-test.acq .tn{color:var(--teal-deep);}
+  .rk-test .td{display:block; color:#B6BACB; font-weight:600; font-size:10.5px;}
+  .rk-val{font-size:12.5px; font-weight:900; text-align:center;}
+  .rk-val small{display:block; font-weight:700; color:var(--soft); font-size:10px;}
+  .rk-rank{text-align:center; font-size:17px; font-weight:700; color:#6B7088;}
+  .rk-rank.top{color:var(--tang-deep);}
+  .rk-bar{padding:0 14px 0 6px;}
+  .rk-track{height:15px; background:#F4EEDF; border-radius:99px; overflow:hidden;}
+  .rk-fill{height:100%; border-radius:99px; width:0; transition:width .8s cubic-bezier(.2,.8,.2,1);}
+  .rk-fill.innate{background:linear-gradient(90deg,#BBA2EA,var(--grape));}
+  .rk-fill.acq{background:linear-gradient(90deg,#7AD3C8,var(--teal));}
+  .rk-note{display:flex; align-items:center; justify-content:center; border-left:1.5px dashed var(--line); padding:6px;}
+  .rk-note .dt{font-size:11.5px; font-weight:800; padding:5px 11px; border-radius:99px; border:2px solid; text-align:center; line-height:1.3;}
+  .rk-foot{font-size:12px; color:var(--soft); font-weight:600; margin-top:12px;}
+  .rk-legend{display:flex; gap:18px; flex-wrap:wrap; margin-top:10px; font-size:12.5px; color:var(--soft); font-weight:700;}
+  .rk-legend i{display:inline-block; width:22px; height:11px; border-radius:99px; margin-right:6px; vertical-align:-1px;}
+  @media(max-width:720px){
+    .rk-head{display:none;}
+    .rk-group{grid-template-columns:74px 1fr 96px;}
+    .rk-line{grid-template-columns:86px 52px 38px 1fr;}
+  }
+
+  /* 진단 카드 */
+  .diag-grid{display:grid; grid-template-columns:1fr 1fr; gap:13px;}
+  @media(max-width:680px){.diag-grid{grid-template-columns:1fr;}}
+  .diag-card{border-radius:18px; padding:18px 20px; border:2px solid var(--line); background:#FFFDF8;}
+  .diag-card .dh{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;}
+  .diag-card .dn{font-size:15.5px; font-weight:900;}
+  .diag-card .meta{font-size:11.5px; color:var(--soft); font-weight:600; margin-bottom:8px;}
+  .diag-card p{font-size:13.5px; line-height:1.7;}
+  .diag-card.b-developed{border-color:#FFE2A6; background:#FFFBF0;}
+  .diag-card.b-latent{border-color:#DCD0F6; background:#FBF9FF;}
+  .diag-card.b-effort{border-color:#FFD3BF; background:#FFF9F5;}
+  .diag-card.b-maintain{border-color:#C8E8CF; background:#F8FDF9;}
+  .dt{font-size:12px; font-weight:800; padding:4px 12px; border-radius:99px; border:2px solid;}
+  .dt.c-developed{color:#C07A12; border-color:#FFD98E; background:#FFF6E2;}
+  .dt.c-latent{color:#7B5FC4; border-color:#D6C8F5; background:#F0EAFB;}
+  .dt.c-effort{color:#E0633A; border-color:#FFC9B2; background:#FFF0E8;}
+  .dt.c-maintain{color:#4D9A60; border-color:#BFE5C8; background:#EFFAF1;}
+
+  .counsel{border:2px solid #FFE2A6; border-radius:20px; padding:22px 24px;
+    background:linear-gradient(135deg,#FFFBEF,#F4FBF8);}
+  .counsel h3{color:#C07A12; font-size:16px; font-weight:900; margin-bottom:12px;}
+  .counsel li{margin-left:18px; font-size:14px; margin-bottom:8px;}
+
+  footer{text-align:center; color:#B6BACB; font-size:12px; margin-top:28px; font-weight:600;}
+
+  /* ── 인쇄 ──────────────────── */
+  @media print{
+    body{background:#fff;}
+    .wrap{padding:0; max-width:100%;}
+    .stepper,.btn-row,.btn,.progress-bar{display:none !important;}
+    .panel{box-shadow:none; break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="badge-top">우리 아이 재능 탐험 ✦ 다중능력 검사</div>
+    <h1><span class="hl-i">타고난 재능</span><span class="x">×</span><span class="hl-a">자라난 재능</span> 비교 분석</h1>
+    <div class="subtitle">지문 검사(선천성)와 현재성 검사(후천성)를 매칭하여 아이의 훈련 방향을 찾아드립니다</div>
+  </header>
+
+  <div class="stepper" id="stepper">
+    <div class="step active" data-s="1"><span class="dot"></span>학생 정보</div>
+    <div class="step" data-s="2"><span class="dot"></span>선천적 입력</div>
+    <div class="step" data-s="3"><span class="dot"></span>후천적 검사</div>
+    <div class="step" data-s="4"><span class="dot"></span>비교 결과</div>
+  </div>
+
+  <!-- STEP 1 : 학생 정보 -->
+  <section class="panel" id="step1">
+    <h2><span class="ic">📝</span>학생 정보 입력</h2>
+    <div class="desc">검사 대상의 기본 정보를 입력하세요.</div>
+    <div id="linkBadge" class="link-badge hidden">🔗 지문 검사 데이터가 자동으로 연동되었습니다. 선천적 입력 단계를 건너뛰고 바로 후천적 검사를 시작합니다.</div>
+    <div class="grid2">
+      <div>
+        <label>학생 이름</label>
+        <input type="text" id="stuName" maxlength="20">
+      </div>
+      <div></div>
+      <div>
+        <label>지문(선천성) 검사일</label>
+        <input type="text" id="dateInnate">
+      </div>
+      <div>
+        <label>현재성(후천성) 검사일</label>
+        <input type="text" id="dateAcq">
+      </div>
+    </div>
+    <label style="margin-top:22px;">후천적 검사 종류 선택</label>
+    <div class="ver-cards">
+      <div class="ver-card on" id="vc-v2" onclick="pickVer('v2')">
+        <div class="vi">🧒</div>
+        <div class="vt">1. 초등 저학년용</div>
+        <div class="vs">쉬운 낱말 · 학교생활 중심 30문항</div>
+      </div>
+      <div class="ver-card" id="vc-v1" onclick="pickVer('v1')">
+        <div class="vi">🧑‍🎓</div>
+        <div class="vt">2. 초등 고학년 ~ 성인용</div>
+        <div class="vs">표준 어휘 30문항</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <span></span>
+      <button class="btn btn-main" id="next1" onclick="goNext1()">다음 — 선천적 결과 입력 →</button>
+    </div>
+  </section>
+
+  <!-- STEP 2 : 선천적 입력 -->
+  <section class="panel hidden" id="step2">
+    <h2><span class="ic">🧬</span>선천적(지문) 검사 결과 입력</h2>
+    <div class="desc">지문 검사 프로그램의 결과를 아래에 <b>통째로 붙여넣으면 자동으로 채워집니다.</b> 일일이 클릭하지 않으셔도 됩니다.</div>
+
+    <div class="quick-box">
+      <h3>⚡ 빠른 자동 입력</h3>
+      <div class="qd">
+        지문 프로그램 결과를 복사해서 붙여넣으세요. 순서는 <b>대인관계 → 음악 → 언어 → 신체운동 → 공간 → 신체조작 → 자기이해 → 논리수학 → 구상 → 자연관찰</b>입니다.<br>
+        인식 가능한 형태 — <code>강 76, 강 76, 강 80, 강 80, 중 84, 중 92, 중 80, 약 76, 약 60, 약 60</code> 또는 강도만 <code>강 강 강 강 중 중 중 약 약 약</code>, 점수가 섞인 표를 그대로 붙여넣어도 됩니다.
+      </div>
+      <textarea id="quickText" placeholder="여기에 지문 검사 결과를 붙여넣으세요"></textarea>
+      <div class="quick-actions">
+        <button type="button" class="btn btn-teal btn-sm" onclick="parseQuick()">⚡ 자동으로 채우기</button>
+        <label class="file-label">📄 CSV/TXT 파일 불러오기<input type="file" id="quickFile" accept=".csv,.txt" style="display:none" onchange="loadQuickFile(this)"></label>
+      </div>
+      <div class="quick-msg" id="quickMsg"></div>
+    </div>
+
+    <div class="desc" style="margin-bottom:10px;">자동 입력 후 아래 표에서 확인하고, 틀린 부분만 클릭으로 고치세요. 점수를 비워두면 강=85 / 중=70 / 약=55점으로 적용됩니다.</div>
+    <div id="innateList"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goStep(1)">← 이전</button>
+      <button class="btn btn-main" onclick="goStep(3)">다음 — 후천적 검사 시작 →</button>
+    </div>
+  </section>
+
+  <!-- STEP 3 : 후천적 설문 -->
+  <section class="panel hidden" id="step3">
+    <h2><span class="ic">🌈</span><span id="surveyTitle">나를 알아보는 30가지 질문</span></h2>
+    <div class="desc" id="surveyDesc">질문을 읽고 나와 가장 비슷한 얼굴을 골라 주세요. 정답은 없어요! 솔직하게 고를수록 더 정확해져요. 😊</div>
+    <div class="progress-bar">
+      <div class="progress-track"><div class="progress-fill" id="pFill"></div></div>
+      <div class="progress-num" id="pNum">0 / 30</div>
+    </div>
+    <div id="qList"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goStep(2)">← 이전</button>
+      <button class="btn btn-main" id="toResult" onclick="goStep(4)" disabled>결과 보러 가기 ✦</button>
+    </div>
+  </section>
+
+  <!-- STEP 4 : 결과 -->
+  <section class="hidden" id="step4">
+    <div class="panel result-head">
+      <div class="stu" id="rName"></div>
+      <div class="subtitle" id="rMeta"></div>
+      <div class="summary-chips" id="rChips"></div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="ic">📊</span>다중능력 우월순위 — 선천성검사와 후천성검사 비교</h2>
+      <div class="desc">지능별로 윗줄은 <b style="color:var(--grape-deep)">지문(선천성)</b>, 아랫줄은 <b style="color:var(--teal-deep)">설문(후천성)</b> 결과입니다. 두 막대의 길이와 순위 차이가 후천적으로 계발된 정도를 보여줍니다.</div>
+      <div class="rk-table">
+        <div class="rk-head">
+          <div>지능</div><div>검사명</div><div>강도</div><div>순위</div><div>그래프</div><div>비고</div>
+        </div>
+        <div id="rkBody"></div>
+      </div>
+      <div class="rk-legend">
+        <span><i style="background:linear-gradient(90deg,#BBA2EA,var(--grape))"></i>선천성 (지문 점수, 100점 기준)</span>
+        <span><i style="background:linear-gradient(90deg,#7AD3C8,var(--teal))"></i>후천성 (설문 점수, 15점 만점)</span>
+      </div>
+      <div class="rk-foot">* 지문을 통해 분석된 타고난 능력과 설문에 대한 결과 차이는 후천적으로 계발된 결과에 따른 것입니다.</div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="ic">🧭</span>지능별 4유형 진단</h2>
+      <div class="desc">선천 강도와 후천 점수를 매칭하여 자동 분류된 결과입니다.</div>
+      <div class="diag-grid" id="diagGrid"></div>
+    </div>
+
+    <div class="panel counsel" id="counselBox"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="location.reload()">↺ 새 검사 시작</button>
+      <button class="btn btn-main" onclick="window.print()">🖨 보고서 인쇄 / PDF 저장</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ───────────────────────────── 데이터 정의 ───────────────────────────── */
+const DOMAINS = [
+  {id:'social', name:'대인관계', emoji:'👥'},
+  {id:'music',  name:'음악',     emoji:'🎵'},
+  {id:'lang',   name:'언어',     emoji:'✍️'},
+  {id:'body',   name:'신체운동', emoji:'🏃'},
+  {id:'space',  name:'공간',     emoji:'🗺️'},
+  {id:'hand',   name:'신체조작', emoji:'🛠️'},
+  {id:'self',   name:'자기이해', emoji:'🧘'},
+  {id:'logic',  name:'논리수학', emoji:'🔢'},
+  {id:'visual', name:'구상',     emoji:'🎨'},
+  {id:'nature', name:'자연관찰', emoji:'🍃'},
+];
+
+/* 가중치: 영역별 핵심 1.5 / 행동 1.0 / 보조 0.5 (개발 명세서 기준) */
+const Q = {
+v1:[
+ {d:'social', w:1.5, t:'나는 처음 만난 사람이나 주변 사람들의 기분과 감정을 잘 파악한다.'},
+ {d:'social', w:0.5, t:'친구들이나 주변 사람들과 어울려 함께 협동하는 활동(프로젝트, 팀워크 등)을 좋아한다.'},
+ {d:'social', w:1.0, t:'다른 사람의 행동이나 몸짓을 보면 그 사람이 무엇을 원하는지 금방 눈치챈다.'},
+ {d:'music',  w:1.0, t:'소리나 주변 소음에 예민한 편이며, 음악이나 악기 소리의 틀린 부분을 잘 찾아낸다.'},
+ {d:'music',  w:1.5, t:'한두 번 들은 노래나 멜로디는 쉽게 기억하고 흥얼거리거나 따라 부를 수 있다.'},
+ {d:'music',  w:0.5, t:'평소에 노래를 잘 부른다는 이야기를 듣거나, 음악적 리듬을 잘 타는 편이다.'},
+ {d:'lang',   w:0.5, t:'말이나 글, 또는 외국어를 다른 사람들에 비해 빠르게 배우고 습득한다.'},
+ {d:'lang',   w:1.0, t:'내 생각이나 어떤 사실에 대해 말이나 글로 조리 있게 설명하는 것을 잘한다.'},
+ {d:'lang',   w:1.5, t:'다른 사람의 이야기나 책을 읽을 때 핵심 내용을 빠르게 이해하고 받아들인다.'},
+ {d:'body',   w:1.5, t:'새로운 운동이나 춤, 움직임을 배울 때 몸으로 빠르게 익히고 잘 따라 한다.'},
+ {d:'body',   w:1.0, t:'민첩성이 뛰어난 편이며, 몸을 움직여 활동적인 스포츠를 즐기는 것을 좋아한다.'},
+ {d:'body',   w:0.5, t:'운동을 하거나 일상생활을 할 때 몸의 균형 감각이 좋아 거의 다치지 않는다.'},
+ {d:'space',  w:1.5, t:'한 번 가본 곳은 길이나 방향 감각을 활용하여 쉽게 찾아갈 수 있다.'},
+ {d:'space',  w:1.0, t:'새로운 장소나 방에 들어갔을 때, 세부적인 물건보다는 전체적인 구도와 배치가 먼저 눈에 들어온다.'},
+ {d:'space',  w:0.5, t:'지도, 약도, 혹은 길 찾기 게임 화면을 보고 목적지를 찾는 것이 수월하다.'},
+ {d:'hand',   w:0.5, t:'손재주가 좋다는 말을 자주 들으며, 조립하기나 무언가를 만드는 것을 잘한다.'},
+ {d:'hand',   w:1.0, t:'고장 난 물건을 관찰하여 무엇이 문제인지 분석하고 스스로 고치는 것을 잘한다.'},
+ {d:'hand',   w:1.5, t:'물건을 분해하고 조립할 때, 기계나 사물의 전체적인 결합 구조를 잘 파악한다.'},
+ {d:'self',   w:1.5, t:'나의 장점과 단점을 객관적으로 잘 알고 있으며, 부족한 점을 고치려고 노력한다.'},
+ {d:'self',   w:0.5, t:'내가 행한 일이나 하루를 주기적으로 돌이켜보고 스스로 반성하는 시간을 갖는다.'},
+ {d:'self',   w:1.0, t:'어려운 상황이나 힘든 일에 부딪혀도 내가 정한 목표를 끝까지 꾸준히 밀고 나간다.'},
+ {d:'logic',  w:0.5, t:'수학이나 과학처럼 논리적인 개념을 요구하는 과목이나 문제를 풀 때 재미를 느낀다.'},
+ {d:'logic',  w:1.0, t:'복잡한 서술형 문제를 읽으면 수식이나 기호로 빠르게 바꾸어 세울 수 있다.'},
+ {d:'logic',  w:1.5, t:'어떤 문제의 규칙이나 인과관계를 파악하여 해결 방법을 빠르게 찾아낸다.'},
+ {d:'visual', w:1.5, t:'내 머릿속에 떠오르는 생각이나 아이디어를 그림이나 형태, 스케치로 잘 표현한다.'},
+ {d:'visual', w:0.5, t:'이야기할 때 머릿속으로 그림을 그려가며 설명하거나, 시각 자료를 활용하면 더 쉽게 정리된다.'},
+ {d:'visual', w:1.0, t:'블록 쌓기, 퍼즐 맞추기, 숨은그림찾기처럼 시각적인 조각을 맞추는 놀이를 잘한다.'},
+ {d:'nature', w:1.5, t:'숲이나 산, 주변 환경에서 나무, 꽃, 동물들의 특징과 변화를 잘 찾아낸다.'},
+ {d:'nature', w:1.0, t:'물건들이나 사물을 기준에 따라 잘 분류해 내고, 정리 정돈하는 것에 능숙하다.'},
+ {d:'nature', w:0.5, t:'교과서나 책으로 이론을 보는 것보다 자연 속이나 현장에서 직접 체험하며 배우는 것이 훨씬 빠르다.'},
+],
+v2:[
+ {d:'social', w:1.5, t:'나는 친구들이 지금 기분이 좋은지, 슬픈지 눈치채고 잘 알아맞혀요.'},
+ {d:'social', w:0.5, t:'혼자 노는 것보다 친구들과 다 같이 모여서 게임이나 놀이를 하는 게 더 좋아요.'},
+ {d:'social', w:1.0, t:'친구가 말하지 않아도 표정이나 몸짓만 보고 무엇을 원하는지 알 수 있어요.'},
+ {d:'music',  w:1.0, t:'노래나 악기 소리를 들을 때, 누군가 음을 틀리거나 박자를 놓치면 금방 알아채요.'},
+ {d:'music',  w:1.5, t:'TV나 유튜브에서 한두 번 들은 노래는 금방 흥얼거리며 따라 부를 수 있어요.'},
+ {d:'music',  w:0.5, t:'주변 사람들에게 노래를 잘 부른다거나 박자를 잘 맞춘다는 칭찬을 자주 들어요.'},
+ {d:'lang',   w:0.5, t:'다른 사람의 말이나 새로 배운 단어, 또는 영어 단어를 친구들보다 빨리 기억해요.'},
+ {d:'lang',   w:1.0, t:'내 생각이나 오늘 있었던 일을 말이나 글로 다른 사람에게 똑 부러지게 이야기해요.'},
+ {d:'lang',   w:1.5, t:'책을 읽거나 이야기를 들을 때 무슨 뜻인지 아주 빠르게 이해해요.'},
+ {d:'body',   w:1.5, t:'체육 시간이나 댄스 학원에서 새로운 동작을 배우면 몸으로 금방 따라 해요.'},
+ {d:'body',   w:1.0, t:'달리기, 피구, 축구처럼 몸을 힘차게 움직이며 노는 것을 아주 잘하고 좋아해요.'},
+ {d:'body',   w:0.5, t:'운동을 하거나 놀이터에서 놀 때 넘어지거나 다치는 일이 거의 없어요.'},
+ {d:'space',  w:1.5, t:'한 번 와봤던 길이나 장소는 다음에도 헷갈리지 않고 잘 찾아가요.'},
+ {d:'space',  w:1.0, t:'새로운 교실이나 방에 들어가면 어디에 무엇이 있는지 전체적인 모습이 먼저 눈에 띄어요.'},
+ {d:'space',  w:0.5, t:'지도나 미로 찾기 그림을 보면서 길을 찾아내는 것이 재미있고 쉬워요.'},
+ {d:'hand',   w:0.5, t:'레고, 블록, 혹은 만들기 재료로 무언가를 뚝딱뚝딱 만드는 손재주가 좋아요.'},
+ {d:'hand',   w:1.0, t:'장난감이나 물건이 고장 나면 버리지 않고 왜 고장 났는지 이리저리 살펴봐요.'},
+ {d:'hand',   w:1.5, t:'물건을 조립할 때 설명서를 보지 않아도 어떤 조각이 어디에 들어갈지 잘 알아요.'},
+ {d:'self',   w:1.5, t:'내가 무엇을 잘하고 무엇을 어려워하는지 내 모습을 스스로 잘 알고 있어요.'},
+ {d:'self',   w:0.5, t:'오늘 내가 한 행동 중에서 잘못한 점이 있다면 조용히 생각하고 반성해요.'},
+ {d:'self',   w:1.0, t:'하다가 잘 안되고 어려워도 짜증 내지 않고 끝까지 해내려고 노력해요.'},
+ {d:'logic',  w:0.5, t:'퀴즈를 풀거나 숫자를 가지고 계산하는 놀이, 과학 실험이 재미있어요.'},
+ {d:'logic',  w:1.0, t:'수수께끼나 수학 문제를 풀 때 문장을 읽고 식을 곧바로 세울 수 있어요.'},
+ {d:'logic',  w:1.5, t:'게임이나 놀이를 할 때 이길 수 있는 규칙이나 방법을 친구들보다 빨리 찾아내요.'},
+ {d:'visual', w:1.5, t:'내 머릿속에 생각난 재미있는 아이디어를 스케치북에 그림으로 잘 그려내요.'},
+ {d:'visual', w:0.5, t:'어떤 것을 설명할 때 글이나 말보다 그림을 그리면서 이야기하는 게 더 편해요.'},
+ {d:'visual', w:1.0, t:'숨은그림찾기나 틀린그림찾기를 할 때 다른 친구들보다 숨겨진 것을 빨리 찾아요.'},
+ {d:'nature', w:1.5, t:'길가에 피어있는 꽃, 나무, 혹은 곤충들의 작은 특징이나 변화를 잘 발견해요.'},
+ {d:'nature', w:1.0, t:'내 장난감이나 학용품을 종류별로 줄 세우거나 똑바르게 정리하는 걸 잘해요.'},
+ {d:'nature', w:0.5, t:'책으로 공부하는 것보다 동물원, 식물원, 박물관에 직접 가서 만져보며 배우는 게 좋아요.'},
+]};
+
+const LIKERT_KID = [
+  {v:5, f:'😍', t:'매우 그래요'},
+  {v:4, f:'🙂', t:'그래요'},
+  {v:3, f:'😐', t:'보통이에요'},
+  {v:2, f:'🙁', t:'아니에요'},
+  {v:1, f:'😣', t:'전혀 아니에요'}
+];
+const LIKERT_STD = [
+  {v:5, f:'😍', t:'매우 그렇다'},
+  {v:4, f:'🙂', t:'그렇다'},
+  {v:3, f:'😐', t:'보통이다'},
+  {v:2, f:'🙁', t:'아니다'},
+  {v:1, f:'😣', t:'전혀 아니다'}
+];
+
+const TYPES = {
+  developed:{key:'developed', icon:'✨', name:'우수 발달',
+    guide:'타고난 재능이 노력과 환경을 통해 잘 발현된 상태입니다. 아이의 가장 강력한 무기이므로, 속독·독해 훈련 시 이 지능을 적극 활용하는 학습법을 적용하세요.'},
+  latent:{key:'latent', icon:'💤', name:'잠재력 미발현',
+    guide:'타고난 자질은 훌륭하나 아직 잠재되어 있는 상태입니다. 조금만 자극해도 빠르게 올라오는 영역이므로, 가장 집중적으로 훈련해야 하는 핵심 타깃입니다.'},
+  effort:{key:'effort', icon:'🔥', name:'후천적 노력형',
+    guide:'타고난 자질을 후천적인 환경과 반복된 노력으로 극복해 낸 상태입니다. 에너지를 많이 쓰는 영역일 수 있으니 칭찬과 격려로 학습 피로도를 관리해 주세요.'},
+  maintain:{key:'maintain', icon:'🌱', name:'지속 관리',
+    guide:'아직 크게 발현되지 않은 영역입니다. 무리하게 끌어올리기보다 다른 우수 지능이 이 영역을 보완하도록 균형을 맞추는 접근이 좋습니다.'}
+};
+const RANK_NUM = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩'];
+
+/* ───────────────────────────── 상태 ───────────────────────────── */
+const state = {
+  innate:{},
+  answers:new Array(30).fill(null),
+  ver:'v2'
+};
+DOMAINS.forEach(d=> state.innate[d.id] = {level:null, score:null});
+
+function pickVer(v){
+  state.ver = v;
+  document.getElementById('vc-v1').classList.toggle('on', v==='v1');
+  document.getElementById('vc-v2').classList.toggle('on', v==='v2');
+}
+
+/* ───────────── 지문기 프로그램 URL 연동 ─────────────
+   지문 프로그램이 검사 완료 후 이 파일을 아래 형식으로 열면 자동 연동됩니다.
+   예) 비교분석.html?name=노은서&d1=2025.12.14&ver=v2&innate=강76,강76,강80,강80,중84,중92,중80,약76,약60,약60
+   - name  : 학생 이름 (선택)
+   - d1,d2 : 지문/설문 검사일 (선택)
+   - ver   : v2=저학년, v1=고학년~성인 (선택)
+   - innate: 강/중/약 10개 (+점수 10개 선택), 순서는 대인관계→음악→언어→신체운동→공간→신체조작→자기이해→논리수학→구상→자연관찰 */
+let linked = false;
+function tryUrlLink(){
+  const p = new URLSearchParams(location.search);
+  const raw = p.get('innate') || p.get('data');
+  if(p.get('name'))  document.getElementById('stuName').value  = p.get('name');
+  if(p.get('d1'))    document.getElementById('dateInnate').value = p.get('d1');
+  if(p.get('d2'))    document.getElementById('dateAcq').value    = p.get('d2');
+  if(p.get('ver')==='v1' || p.get('ver')==='v2') pickVer(p.get('ver'));
+  if(!raw) return;
+  const decoded = decodeURIComponent(raw);
+  const levels = decoded.match(/[강중약]/g)||[];
+  const nums = (decoded.match(/\d{1,3}/g)||[]).map(Number).filter(n=>n<=100);
+  if(levels.length>=10){
+    const data = {};
+    DOMAINS.forEach((d,i)=>{ data[d.id] = {level:levels[i], score: nums.length>=10 ? nums[i] : null}; });
+    fillInnate(data);
+    linked = true;
+    document.getElementById('linkBadge').classList.remove('hidden');
+    document.getElementById('next1').textContent = '바로 후천적 검사 시작 →';
+  }
+}
+function goNext1(){
+  goStep(linked ? 3 : 2);
+}
+
+/* ───────────────────────────── 단계 이동 ───────────────────────────── */
+function goStep(n){
+  if(n===3){
+    const missing = DOMAINS.filter(d=>!state.innate[d.id].level);
+    if(missing.length){
+      alert('선천적 강도(강/중/약)가 입력되지 않은 지능이 있습니다:\n· ' + missing.map(d=>d.name).join('  · '));
+      return;
+    }
+    renderSurvey();
+  }
+  if(n===4){
+    if(state.answers.some(a=>a===null)){ alert('아직 답하지 않은 문항이 있어요!'); return; }
+    renderResult();
+  }
+  [1,2,3,4].forEach(i=>{
+    document.getElementById('step'+i).classList.toggle('hidden', i!==n);
+    const st = document.querySelector('.step[data-s="'+i+'"]');
+    st.classList.toggle('active', i===n);
+    st.classList.toggle('done', i<n);
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ───────────────────────────── STEP2 : 빠른 입력 ───────────────────────────── */
+function parseQuick(){
+  const raw = document.getElementById('quickText').value;
+  applyQuick(raw);
+}
+function loadQuickFile(input){
+  const f = input.files && input.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('quickText').value = e.target.result;
+    applyQuick(e.target.result);
+  };
+  reader.readAsText(f, 'utf-8');
+  input.value = '';
+}
+function applyQuick(raw){
+  const msg = document.getElementById('quickMsg');
+  if(!raw || !raw.trim()){ msg.className='quick-msg err'; msg.textContent='붙여넣은 내용이 없습니다.'; return; }
+
+  // 1) "이름 강도 점수" 형태가 있으면 이름 기준으로 매칭
+  const byName = {};
+  let namedCount = 0;
+  DOMAINS.forEach(d=>{
+    const re = new RegExp(d.name + '[^강중약\\n]*?(강|중|약)\\s*[^0-9\\n]*?([0-9]{1,3})?');
+    const m = raw.match(re);
+    if(m){ byName[d.id] = {level:m[1], score:m[2]? +m[2] : null}; namedCount++; }
+  });
+  if(namedCount === 10){
+    fillInnate(byName);
+    msg.className='quick-msg ok'; msg.textContent='✅ 지능 이름 기준으로 10개 영역이 모두 채워졌습니다. 아래 표에서 확인해 주세요.';
+    return;
+  }
+
+  // 2) 강/중/약 토큰 순서 기준 (선택적으로 뒤따르는 숫자를 점수로)
+  const tokens = [...raw.matchAll(/(강|중|약)\s*[^0-9강중약]*?([0-9]{1,3})?(?=\s|,|$|강|중|약|[^0-9])/g)];
+  // 더 단순/안정적인 2차 시도: 강중약과 숫자를 별도로 추출해 짝짓기
+  const levels = raw.match(/[강중약]/g) || [];
+  const nums = (raw.match(/\d{1,3}/g) || []).map(Number).filter(n=>n<=100);
+  if(levels.length >= 10){
+    const data = {};
+    DOMAINS.forEach((d,i)=>{
+      data[d.id] = {level:levels[i], score: nums.length>=10 ? nums[i] : null};
+    });
+    fillInnate(data);
+    msg.className='quick-msg ok';
+    msg.textContent = nums.length>=10
+      ? '✅ 강도 10개 + 점수 10개를 순서대로 채웠습니다. 아래 표에서 확인해 주세요.'
+      : '✅ 강도 10개를 순서대로 채웠습니다. (점수는 자동값 적용) 아래 표에서 확인해 주세요.';
+    return;
+  }
+
+  msg.className='quick-msg err';
+  msg.textContent='⚠️ 강/중/약 표기를 10개 찾지 못했습니다. 결과에 강·중·약 글자가 포함되어 있는지 확인해 주세요. (현재 ' + levels.length + '개 인식)';
+}
+function fillInnate(data){
+  DOMAINS.forEach(d=>{
+    const v = data[d.id]; if(!v) return;
+    state.innate[d.id].level = v.level;
+    state.innate[d.id].score = (v.score!=null && !isNaN(v.score)) ? Math.min(100,Math.max(0,v.score)) : null;
+    // UI 반영
+    document.querySelectorAll('#seg-'+d.id+' button').forEach(b=>{
+      b.className = (b.textContent===v.level) ? 'sel-'+v.level : '';
+    });
+    const inp = document.querySelector('#row-'+d.id+' .innate-score input');
+    if(inp) inp.value = state.innate[d.id].score!=null ? state.innate[d.id].score : '';
+  });
+}
+
+/* ───────────────────────────── STEP2 표 렌더 ───────────────────────────── */
+(function renderInnate(){
+  const box = document.getElementById('innateList');
+  box.innerHTML = DOMAINS.map(d=>`
+    <div class="innate-row" id="row-${d.id}">
+      <div class="innate-name"><span>${d.emoji}</span>${d.name}</div>
+      <div class="seg" id="seg-${d.id}">
+        ${['강','중','약'].map(lv=>`<button type="button" onclick="setLevel('${d.id}','${lv}',this)">${lv}</button>`).join('')}
+      </div>
+      <div class="innate-score"><input type="number" min="0" max="100" placeholder="점수(선택)"
+        oninput="state.innate['${d.id}'].score = this.value===''? null : Math.min(100,Math.max(0,+this.value))"></div>
+    </div>`).join('');
+})();
+function setLevel(id, lv, btn){
+  state.innate[id].level = lv;
+  document.querySelectorAll('#seg-'+id+' button').forEach(b=>b.className='');
+  btn.className = 'sel-'+lv;
+}
+
+/* ───────────────────────────── STEP3 렌더 ───────────────────────────── */
+function renderSurvey(){
+  const qs = Q[state.ver];
+  const lik = state.ver==='v2' ? LIKERT_KID : LIKERT_STD;
+  document.getElementById('surveyTitle').textContent =
+    state.ver==='v2' ? '나를 알아보는 30가지 질문 (저학년용)' : '후천적(현재성) 검사 — 총 30문항 (고학년~성인용)';
+  document.getElementById('surveyDesc').textContent =
+    state.ver==='v2' ? '질문을 읽고 나와 가장 비슷한 얼굴을 골라 주세요. 정답은 없어요! 솔직하게 고를수록 더 정확해져요. 😊'
+                     : '각 문항을 읽고 자신과 가장 가까운 정도를 선택하세요. 정답은 없으며, 솔직하게 답할수록 정확합니다.';
+  state.answers = new Array(30).fill(null);
+  document.getElementById('qList').innerHTML = qs.map((q,i)=>`
+    <div class="q-card" id="qc${i}">
+      <div class="q-text"><b>${i+1}번</b>${q.t}</div>
+      <div class="likert" id="lk${i}">
+        ${lik.map(o=>`<button type="button" onclick="answer(${i},${o.v},this)"><span class="fc">${o.f}</span>${o.t}</button>`).join('')}
+      </div>
+    </div>`).join('');
+  updateProgress();
+}
+function answer(i,v,btn){
+  state.answers[i]=v;
+  document.querySelectorAll('#lk'+i+' button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('qc'+i).classList.add('answered');
+  updateProgress();
+}
+function updateProgress(){
+  const done = state.answers.filter(a=>a!==null).length;
+  document.getElementById('pFill').style.width = (done/30*100)+'%';
+  document.getElementById('pNum').textContent = done+' / 30';
+  document.getElementById('toResult').disabled = done<30;
+}
+
+/* ───────────────────────────── 분석 로직 ───────────────────────────── */
+function analyze(){
+  const qs = Q[state.ver];
+  const res = DOMAINS.map(d=>{
+    let acq = 0;
+    qs.forEach((q,i)=>{ if(q.d===d.id) acq += state.answers[i]*q.w; });
+    acq = Math.round(acq*10)/10;
+    const inn = state.innate[d.id];
+    const innScore = inn.score!=null ? inn.score : ({'강':85,'중':70,'약':55})[inn.level];
+    const innateStrong = (inn.level==='강'||inn.level==='중');
+    const acqHigh = acq >= 11;
+    let type;
+    if(innateStrong && acqHigh) type=TYPES.developed;
+    else if(innateStrong && !acqHigh) type=TYPES.latent;
+    else if(!innateStrong && acqHigh) type=TYPES.effort;
+    else type=TYPES.maintain;
+    return {...d, level:inn.level, innScore, acq, acqPct:Math.round(acq/15*100), type};
+  });
+  const byInn=[...res].sort((a,b)=>b.innScore-a.innScore);
+  const byAcq=[...res].sort((a,b)=>b.acq-a.acq);
+  res.forEach(r=>{
+    r.innRank = byInn.findIndex(x=>x.id===r.id)+1;
+    r.acqRank = byAcq.findIndex(x=>x.id===r.id)+1;
+  });
+  return res;
+}
+
+/* ───────────────────────────── STEP4 렌더 ───────────────────────────── */
+function renderResult(){
+  const R = analyze();
+  const name = document.getElementById('stuName').value.trim() || '학생';
+  const d1 = document.getElementById('dateInnate').value.trim();
+  const d2 = document.getElementById('dateAcq').value.trim();
+
+  document.getElementById('rName').innerHTML = `<b>${name}</b> 다중능력 비교 분석 보고서 🌟`;
+  document.getElementById('rMeta').textContent =
+    `${state.ver==='v1'?'고학년~성인용 검사':'초등 저학년용 검사'}` +
+    (d1?` · 지문 ${d1}`:'') + (d2?` · 설문 ${d2}`:'');
+
+  const cnt = {developed:0, latent:0, effort:0, maintain:0};
+  R.forEach(r=>cnt[r.type.key]++);
+  document.getElementById('rChips').innerHTML = `
+    <span class="chip t-developed">✨ 우수 발달 ${cnt.developed}</span>
+    <span class="chip t-latent">💤 잠재력 미발현 ${cnt.latent}</span>
+    <span class="chip t-effort">🔥 후천적 노력형 ${cnt.effort}</span>
+    <span class="chip t-maintain">🌱 지속 관리 ${cnt.maintain}</span>`;
+
+  drawRankTable(R, d1, d2);
+  drawDiag(R);
+  drawCounsel(R, name);
+}
+
+/* 우월순위 비교 차트 (아이파스형) */
+function drawRankTable(R, d1, d2){
+  document.getElementById('rkBody').innerHTML = R.map(r=>`
+    <div class="rk-group">
+      <div class="rk-domain"><span class="de">${r.emoji}</span>${r.name}</div>
+      <div class="rk-lines">
+        <div class="rk-line">
+          <div class="rk-test"><span class="tn">지문</span><span class="td">${d1||'선천성'}</span></div>
+          <div class="rk-val">${r.level}<small>${r.innScore}점</small></div>
+          <div class="rk-rank ${r.innRank<=3?'top':''}">${RANK_NUM[r.innRank-1]}</div>
+          <div class="rk-bar"><div class="rk-track"><div class="rk-fill innate" data-w="${r.innScore}"></div></div></div>
+        </div>
+        <div class="rk-line">
+          <div class="rk-test acq"><span class="tn">설문</span><span class="td">${d2||'후천성'}</span></div>
+          <div class="rk-val">${r.acq}<small>/ 15점</small></div>
+          <div class="rk-rank ${r.acqRank<=3?'top':''}">${RANK_NUM[r.acqRank-1]}</div>
+          <div class="rk-bar"><div class="rk-track"><div class="rk-fill acq" data-w="${r.acqPct}"></div></div></div>
+        </div>
+      </div>
+      <div class="rk-note"><span class="dt c-${r.type.key}">${r.type.icon} ${r.type.name}</span></div>
+    </div>`).join('');
+  requestAnimationFrame(()=>setTimeout(()=>{
+    document.querySelectorAll('.rk-fill').forEach(b=>b.style.width = b.dataset.w+'%');
+  },60));
+}
+
+/* 진단 카드 */
+function drawDiag(R){
+  const order = {latent:0, developed:1, effort:2, maintain:3};
+  const sorted = [...R].sort((a,b)=>order[a.type.key]-order[b.type.key]);
+  document.getElementById('diagGrid').innerHTML = sorted.map(r=>`
+    <div class="diag-card b-${r.type.key}">
+      <div class="dh">
+        <span class="dn">${r.emoji} ${r.name} 지능</span>
+        <span class="dt c-${r.type.key}">${r.type.icon} ${r.type.name}</span>
+      </div>
+      <div class="meta">선천 [${r.level}] ${r.innScore}점 (${r.innRank}위) × 후천 ${r.acq}점/15 (${r.acqRank}위)</div>
+      <p>${r.type.guide}</p>
+    </div>`).join('');
+}
+
+/* 상담 포인트 */
+function drawCounsel(R, name){
+  const latent = R.filter(r=>r.type.key==='latent');
+  const dev    = R.filter(r=>r.type.key==='developed');
+  const effort = R.filter(r=>r.type.key==='effort');
+  const li = [];
+  if(dev.length) li.push(`<b style="color:#C07A12">${dev.map(d=>d.name).join(', ')}</b> — 타고난 재능이 그대로 발현된 ${name} 학생의 대표 강점입니다. 학습 동기 부여의 출발점으로 활용하세요.`);
+  if(latent.length) li.push(`<b style="color:#7B5FC4">${latent.map(d=>d.name).join(', ')}</b> — 지문상 자질은 우수하나 현재 굳어 있는 <b>1순위 훈련 타깃</b>입니다. 집중 훈련 시 가장 빠른 성장이 기대되는 영역입니다.`);
+  if(effort.length) li.push(`<b style="color:#E0633A">${effort.map(d=>d.name).join(', ')}</b> — 노력으로 끌어올린 영역입니다. 충분한 칭찬과 함께 학습 피로도가 쌓이지 않는지 살펴주세요.`);
+  if(!li.length) li.push('모든 영역이 균형 잡힌 상태입니다. 흥미를 보이는 영역부터 심화 활동을 권합니다.');
+  document.getElementById('counselBox').innerHTML = `
+    <h3>💡 상담 핵심 포인트</h3>
+    <ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+}
+
+/* 페이지 로드 시 지문기 URL 연동 시도 */
+tryUrlLink();
+
+</script>
+</body>
+</html>

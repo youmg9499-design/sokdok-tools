@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>잠재력 별자리 지도 · AI속독해</title>
+<style>
+  :root{
+    --navy:#0B1530; --gold:#E5C386; --gold-soft:#F1E2C2; --cream:#F4ECDC;
+    --ink:#FFFFFF; --muted:#DAE2F2; --line:rgba(229,195,134,.34); --line-soft:rgba(168,182,212,.22);
+    --coral:#EF9E84; --teal:#8FD4C6; --sage:#A9CBA0; --lilac:#BCAAEC; --sky:#9CC4EF; --rose:#EFA9C4;
+    --gold-deep:#9A6E1E;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:radial-gradient(1100px 700px at 80% -8%, #1A2A52 0%, #0B1530 55%, #070D20 100%);
+    color:var(--ink);
+    font-family:'Apple SD Gothic Neo','Pretendard','Malgun Gothic','Noto Sans KR',sans-serif;
+    line-height:1.75; min-height:100vh;
+    word-break:keep-all; overflow-wrap:break-word;
+  }
+  .serif{font-family:'Gowun Batang','Nanum Myeongjo','Apple SD Gothic Neo',serif;}
+  .wrap{max-width:1240px; margin:0 auto; padding:40px 28px 90px;}
+
+  /* 표지 */
+  .cover{text-align:center; padding:60px 20px 52px; position:relative;}
+  .stars{position:absolute; inset:0; pointer-events:none; overflow:hidden;}
+  .stars i{position:absolute; width:3px; height:3px; border-radius:50%; background:var(--gold-soft); opacity:.8;
+    box-shadow:0 0 8px 2px rgba(241,226,194,.5); animation:tw 3s ease-in-out infinite;}
+  @keyframes tw{0%,100%{opacity:.25}50%{opacity:.95}}
+  .cover h1{font-size:clamp(30px,5vw,46px); color:var(--gold-soft); margin:20px 0 12px; letter-spacing:.04em; font-weight:700;}
+  .cover h1 b{color:var(--gold);}
+  .cover .sub{color:var(--coral); font-size:19px; font-weight:700;}
+  .cover .sub2{color:#E8EDF8; font-size:15px; margin-top:10px; letter-spacing:.08em;}
+  .cover .meta{display:inline-block; margin-top:24px; border:1px solid var(--line); border-radius:99px;
+    padding:10px 30px; font-size:16px; color:var(--gold-soft); letter-spacing:.05em;}
+
+  /* 섹션 — 고급스러운 짙은 네이비 카드 */
+  section{margin-top:36px; border:1px solid rgba(229,195,134,.4); border-radius:20px;
+    background:linear-gradient(180deg, #2C4070, #243760);
+    padding:30px 34px 34px; box-shadow:0 14px 40px rgba(0,0,0,.3);}
+
+  /* 섹션 제목 */
+  .shead{margin-bottom:24px;}
+  .shead h2{color:var(--gold); font-size:26px; letter-spacing:.04em; margin-bottom:3px;}
+  .shead .sd{color:#EDF1FA; font-size:16px;}
+
+  /* 대시보드 */
+  .dash{display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start;}
+  @media(max-width:760px){.dash{grid-template-columns:1fr;}}
+  .pcount{display:flex; flex-direction:column; gap:12px;
+    background:rgba(9,16,34,.55); border:1px solid var(--line-soft); border-radius:14px; padding:22px 20px;}
+  .pc-row{display:grid; grid-template-columns:minmax(190px,auto) 1fr 48px; align-items:center; gap:12px;}
+  .pc-label{font-size:14.5px; font-weight:800; color:#1A2238; border-radius:99px; padding:6px 14px;
+    text-align:center; white-space:nowrap;}
+  .pc-label small{font-weight:700; font-size:12px; opacity:.8; margin-left:3px;}
+  .pc-bar{height:18px; background:rgba(9,16,34,.55); border-radius:99px; overflow:hidden; border:1px solid var(--line-soft);}
+  .pc-fill{height:100%; border-radius:99px;}
+  .pc-n{font-size:15.5px; color:var(--gold-soft); min-width:38px; text-align:right; font-weight:800;}
+  @media(max-width:560px){.pc-row{grid-template-columns:1fr 48px;} .pc-bar{grid-column:1;}}
+  .top-cards{display:flex; flex-direction:column; gap:13px;}
+  .top-card{border-left:4px solid; border-radius:12px; background:rgba(9,16,34,.6); padding:17px 21px;}
+  .top-card .tt{font-size:19.5px; font-weight:800; color:#FFF6E3;}
+  .top-card .tt b{color:var(--gold);}
+  .top-card .td{font-size:15.5px; color:#FFFFFF; margin-top:5px;}
+
+  /* 엄지 */
+  .thumbs{display:grid; grid-template-columns:1fr 1fr; gap:20px;}
+  @media(max-width:760px){.thumbs{grid-template-columns:1fr;}}
+  .thumb-card{text-align:center; border:1px solid var(--line-soft); border-radius:16px; padding:28px 22px; background:rgba(9,16,34,.55);}
+  .thumb-card .ic{font-size:46px; filter:drop-shadow(0 0 12px rgba(229,195,134,.45));}
+  .thumb-card .pos{font-size:13.5px; color:var(--coral); font-weight:700; letter-spacing:.06em; margin:12px 0 6px;}
+  .thumb-card .pn{font-size:24px; color:var(--gold); font-weight:900; letter-spacing:.02em;}
+  .thumb-card .ty{font-size:14px; color:#D3DCEF; font-weight:700; margin:6px 0 13px;}
+  .thumb-card p{font-size:16px; color:#FFFFFF;}
+  .frame-note{margin-top:20px; border:1px solid var(--line); border-radius:13px; padding:18px 24px;
+    text-align:center; font-size:17px; font-weight:600; color:#FFFFFF; background:rgba(9,16,34,.5);}
+
+  /* 손가락 해석 행 */
+  .fr{display:grid; grid-template-columns:150px 178px 1fr; gap:16px; align-items:center;
+    padding:15px 4px; border-bottom:1px dashed var(--line-soft);}
+  .fr:last-child{border-bottom:none;}
+  .fr .fi{font-size:16px; font-weight:800; color:var(--cream);}
+  .fr .fi small{display:block; color:#CBD5EA; font-weight:600; font-size:12.5px;}
+  .fr .ft{font-size:15.5px; font-weight:900; text-align:center; border:1.5px solid; border-radius:99px; padding:6px 10px; line-height:1.35;}
+  .fr .ft small{display:block; font-weight:700; font-size:11.5px; opacity:.8;}
+  .fr p{font-size:16px; color:#FFFFFF;}
+  @media(max-width:700px){
+    .fr{grid-template-columns:120px 1fr;}
+    .fr p{grid-column:1 / -1; padding-left:2px;}
+  }
+
+  .fr-box{background:rgba(9,16,34,.55); border:1px solid var(--line-soft); border-radius:16px; padding:6px 24px;}
+
+  /* DO / DON'T */
+  .dd-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media(max-width:760px){.dd-grid{grid-template-columns:1fr;}}
+  .dd{border-radius:15px; padding:20px 23px; border:1px solid;}
+  .dd.do{border-color:rgba(143,212,198,.5); background:rgba(9,16,34,.4);}
+  .dd.dont{border-color:rgba(239,158,132,.5); background:rgba(9,16,34,.4);}
+  .dd h3{font-size:16.5px; letter-spacing:.1em; margin-bottom:11px;}
+  .dd.do h3{color:var(--teal);} .dd.dont h3{color:var(--coral);}
+  .dd li{margin-left:17px; font-size:15.5px; margin-bottom:10px; color:#FFFFFF;}
+  .dd li b{color:var(--cream);}
+
+  /* 추천 활동 */
+  .acts{display:grid; grid-template-columns:repeat(4,1fr); gap:14px;}
+  @media(max-width:860px){.acts{grid-template-columns:1fr 1fr;}}
+  @media(max-width:480px){.acts{grid-template-columns:1fr;}}
+  .act{border:1px solid var(--line); border-radius:14px; padding:20px 16px; text-align:center; background:rgba(9,16,34,.55);}
+  .act .ai{font-size:34px;}
+  .act .at{font-size:16px; font-weight:800; color:var(--gold-soft); margin:9px 0 7px;}
+  .act p{font-size:14.5px; color:#FFFFFF; line-height:1.65;}
+
+  /* 맺음말 */
+  .outro{text-align:center; padding:48px 26px;}
+  .outro .big{font-size:clamp(19px,3.4vw,26px); color:var(--gold-soft); font-weight:700; margin-bottom:15px;}
+  .outro p{font-size:16.5px; color:#FFFFFF; max-width:720px; margin:0 auto;}
+
+  .btn-row{display:flex; justify-content:center; gap:12px; margin-top:32px;}
+  .btn{border:none; cursor:pointer; border-radius:12px; font-size:15.5px; font-weight:800; padding:14px 32px; font-family:inherit;}
+  .btn-gold{background:linear-gradient(135deg,#EFD9A8,var(--gold)); color:#2A2012;}
+  .btn-ghost{background:transparent; border:1px solid var(--line-soft); color:#E2E9F6;}
+  footer{text-align:center; color:#AFC0DC; font-size:12px; margin-top:28px; letter-spacing:.05em;}
+
+  .nodata{margin-top:50px; text-align:center; border:1px dashed var(--line); border-radius:16px; padding:50px 26px;}
+  .nodata h2{color:var(--gold); margin-bottom:12px; font-size:24px;}
+  .nodata p{color:#E8EDF8; font-size:15px;}
+
+  /* 인쇄 측정용: 인쇄 직전 화면 폭을 인쇄 폭과 동일하게 고정 */
+  body.printing .wrap{width:1122px; max-width:none; margin:0 auto; padding:0 50px;}
+
+  @media print{
+    *{-webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;}
+    html, body{background:#0B1530 !important;}
+    .wrap{width:1122px; max-width:none; margin:0 auto; padding:0 50px;}
+    .cover, section{page-break-after:always; page-break-inside:avoid;}
+    section{background:#27396A !important; box-shadow:none;}
+    .pcount, .top-card, .thumb-card, .act, .fr-box, .frame-note, .dd, .pc-bar{background:#101B38 !important;}
+    .outro{page-break-after:auto;}
+    .btn-row, footer, .stars{display:none !important;}
+  }
+  @page{ size:A4 landscape; margin:0; }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+/* ─────────── 손가락 ↔ 지능 (잠재력 보고서 기준) ─────────── */
+const FINGERS = [
+  {key:'L0', pos:'왼손 엄지',  intel:'대인관계', brain:'전두엽 · 인간친화', side:'thumb'},
+  {key:'L1', pos:'왼손 검지',  intel:'공간',     brain:'우뇌 · 전두엽',     side:'R'},
+  {key:'L2', pos:'왼손 중지',  intel:'신체운동', brain:'우뇌 · 두정엽',     side:'R'},
+  {key:'L3', pos:'왼손 약지',  intel:'음악',     brain:'우뇌 · 측두엽',     side:'R'},
+  {key:'L4', pos:'왼손 소지',  intel:'자연관찰', brain:'우뇌 · 후두엽',     side:'R'},
+  {key:'R0', pos:'오른손 엄지', intel:'자기이해', brain:'전두엽 · 자기성찰', side:'thumb'},
+  {key:'R1', pos:'오른손 검지', intel:'논리수학', brain:'좌뇌 · 전두엽',     side:'L'},
+  {key:'R2', pos:'오른손 중지', intel:'신체조작', brain:'좌뇌 · 두정엽',     side:'L'},
+  {key:'R3', pos:'오른손 약지', intel:'언어',     brain:'좌뇌 · 측두엽',     side:'L'},
+  {key:'R4', pos:'오른손 소지', intel:'구상',     brain:'좌뇌 · 후두엽',     side:'L'},
+];
+
+/* ─────────── 지문 유형 → 페르소나 사전 ─────────── */
+const P = {
+'단순호형문':{name:'성실한 노력가', label:'꾸준한 성실함', col:'var(--sage)',
+  desc:'신중하고 꾸준하며, 몸으로 직접 익히는 반복 경험을 통해 단단하게 성장하는 실속형입니다.',
+  clause:'서두르지 않고 차근차근 반복하며 자기 것으로 만드는 단단한 성향이 나타납니다',
+  do:'한 번에 많은 것보다 <b>작은 성공의 반복</b>으로 자신감을 쌓게 해주세요.',
+  dont:'속도가 느리다고 다그치면 가장 큰 장점인 꾸준함이 꺾입니다.',
+  act:{i:'🌱', t:'꾸준함 챌린지', d:'매일 10분 독서·줄넘기 등 작은 목표를<br>달력에 기록하며 성취감 쌓기'}},
+'텐트호형문':{name:'개척적 사고자', label:'개척하는 분석력', col:'var(--sky)',
+  desc:'안정을 추구하면서도 도전적인 분석을 즐기며, 효율적이고 실용적인 판단으로 문제를 해결합니다.',
+  clause:'안정 속에서도 새로운 방법을 분석하고 개척하려는 실용적 태도가 나타납니다',
+  do:'<b>"이건 왜 그럴까?"</b>를 함께 탐구하는 대화로 분석 욕구를 채워주세요.',
+  dont:'이유 설명 없이 "그냥 해"라고 시키면 동기가 빠르게 식습니다.',
+  act:{i:'🧪', t:'생활 속 실험실', d:'요리 계량, 과학 키트 등<br>원리를 직접 확인하는 탐구 활동'}},
+'정기문':{name:'감성주의자', label:'따뜻한 공감 능력', col:'var(--rose)',
+  desc:'타인에 대한 연민이 깊고 정서적 연결을 중시하며, 진솔한 감정 표현과 풍부한 감수성을 지녔습니다.',
+  clause:'주변의 분위기와 감정을 섬세하게 느끼고 따뜻하게 반응하는 감수성이 나타납니다',
+  do:'결과보다 먼저 <b>감정을 읽어주는 한마디</b>("속상했겠다")로 마음 문을 여세요.',
+  dont:'감정 표현을 "유난"으로 치부하면 마음을 닫아버립니다.',
+  act:{i:'🎭', t:'자유로운 예술가', d:'악기 연주, 몸으로 표현하는 연극 등<br>예민한 감수성의 안전한 표출'}},
+'반기문':{name:'역방향 창의자', label:'틀을 깨는 상상력', col:'var(--coral)',
+  desc:'정형화된 틀에 얽매이기를 거부하며, 남다른 시선으로 세상을 보는 강력한 독창성을 지녔습니다.',
+  clause:'남들과 같은 방식을 거부하고 자기만의 새로운 관점을 만들어내는 독창성이 나타납니다',
+  do:'"왜 남들처럼 안 해?" 대신 <b>"너만의 독특한 방식이구나"</b>라고 인정해 주세요.',
+  dont:'정답이 하나뿐인 반복 학습 강요는 창의력 스위치를 꺼버립니다.',
+  act:{i:'🔭', t:'독창적 관찰자', d:'자연 생태 관찰, 미술 전람회 등<br>세밀한 차이를 발견하는 안목 키우기'}},
+'쌍기문':{name:'균형 조율가', label:'유연한 조율 능력', col:'var(--teal)',
+  desc:'사물의 양면을 동시에 보는 넓은 시야와 융통성으로, 사람과 상황 사이의 균형을 잘 맞춥니다.',
+  clause:'양쪽 입장을 두루 살피며 균형 잡힌 결론을 찾아가는 유연함이 나타납니다',
+  do:'결정을 스스로 내리도록 <b>선택지를 두 개로 좁혀</b> 제안해 주세요.',
+  dont:'우유부단하다고 몰아붙이면 신중함이라는 장점이 위축됩니다.',
+  act:{i:'🤝', t:'토론과 역할극', d:'찬반 입장을 바꿔보는 가족 토론으로<br>조율 능력을 강점으로 발전'}},
+'나선쌍기문':{name:'부드러운 전략가', label:'부드러운 추진력', col:'var(--teal)',
+  desc:'겉으로는 온화하지만 내면에는 치밀한 계획과 강한 추진력을 품고 있는 외유내강형입니다.',
+  clause:'부드러운 태도 속에 자기만의 계획을 차근차근 밀고 나가는 추진력이 나타납니다',
+  do:'아이가 세운 <b>계획을 끝까지 들어주고</b> 실행을 맡겨보세요.',
+  dont:'계획을 어른 마음대로 바꿔버리면 속으로 깊이 좌절합니다.',
+  act:{i:'🗺️', t:'나만의 프로젝트', d:'여행 계획 짜기, 용돈 운영 등<br>스스로 설계하고 실행하는 경험'}},
+'내파쌍두문':{name:'내면 탐색가', label:'신중한 통찰력', col:'var(--lilac)',
+  desc:'겉으로 드러내기보다 속으로 깊이 생각하며, 신중한 판단과 높은 집중력을 지닌 사색형입니다.',
+  clause:'깊이 생각한 뒤에 움직이는 신중함과 남다른 집중력이 나타납니다',
+  do:'대답을 재촉하지 말고 <b>생각할 시간을 충분히</b> 준 뒤 물어봐 주세요.',
+  dont:'빠른 대답을 강요하면 입을 닫고 자신감을 잃습니다.',
+  act:{i:'📖', t:'몰입 독서 시간', d:'방해받지 않는 조용한 독서·일기 시간으로<br>깊은 사고력 강화'}},
+'나선형두형문':{name:'몰입 탐구자', label:'깊은 몰입과 집중력', col:'var(--lilac)',
+  desc:'한 가지에 빠지면 끝까지 파고드는 강한 집중력과 독립성을 지닌 전문가형 기질입니다.',
+  clause:'좋아하는 것에 깊이 몰입해 끝까지 파고드는 전문가형 집중력이 나타납니다',
+  do:'관심사가 생기면 <b>깊이 팔 수 있는 환경</b>(책·도구·시간)을 지원해 주세요.',
+  dont:'몰입 중에 자꾸 끊으면 강한 반발과 스트레스로 이어집니다.',
+  act:{i:'🔬', t:'심화 탐구 프로젝트', d:'한 주제를 한 달간 파고들어 발표하는<br>미니 전문가 활동'}},
+'환형두형문':{name:'완벽주의자', label:'목표 지향적 리더십', col:'var(--gold)',
+  desc:'강한 의지와 패기로 사람들을 이끄는 외향적 리더십. 목표 설정이 뛰어나고 경쟁을 즐기는 승부사입니다.',
+  clause:'뚜렷한 목표를 세우고 끝까지 이뤄내려는 승부사 기질이 나타납니다',
+  do:'아이가 주도적으로 <b>논리정연하게 설득할 기회</b>를 만들어 주세요.',
+  dont:'세세한 마이크로 매니징은 독립적 성향에 강한 반발을 부릅니다.',
+  act:{i:'🏆', t:'목표 달성 보드', d:'스스로 목표를 정하고 달성을 시각화하는<br>챌린지 보드 운영'}},
+'공작눈':{name:'가치 중심적 사고자', label:'예술적 완성 감각', col:'var(--gold)',
+  desc:'탁월한 미적 감각의 소유자. 일에 빠지면 최고 수준으로 완성해 내는 완벽한 손재주를 지녔습니다.',
+  clause:'아름다움과 완성도를 향한 높은 기준과 섬세한 손끝 감각이 나타납니다',
+  do:'결과물의 <b>완성도를 구체적으로 칭찬</b>해 주세요 ("이 부분 정말 정교하다").',
+  dont:'대충 빨리 끝내라고 재촉하면 작업 자체에 흥미를 잃습니다.',
+  act:{i:'🛠️', t:'완벽한 창조자', d:'지점토, 공예, 조립 완구 등<br>양손을 활용한 고도의 집중·미감 활동'}},
+'변형문':{name:'독특한 개성파', label:'남다른 개성과 잠재력', col:'var(--coral)',
+  desc:'매우 희소한 유형으로, 일반적인 기준으로 설명되지 않는 자기만의 방식과 잠재력을 지녔습니다.',
+  clause:'어디에도 속하지 않는 자기만의 독특한 리듬과 잠재력이 나타납니다',
+  do:'또래와 비교하지 말고 <b>아이만의 기준</b>으로 성장을 지켜봐 주세요.',
+  dont:'"남들은 다 하는데"라는 비교는 가장 큰 상처가 됩니다.',
+  act:{i:'✨', t:'자유 탐색 시간', d:'정해진 틀 없이 좋아하는 것을<br>스스로 찾아가는 주말 자유 활동'}},
+};
+
+/* 지능별 설명 어구 */
+const INTEL_CLAUSE = {
+ '대인관계':'사람을 대하고 관계를 맺는',
+ '공간':'공간을 파악하고 구성하는',
+ '신체운동':'몸을 움직이고 표현하는',
+ '음악':'소리와 리듬을 느끼는',
+ '자연관찰':'세상을 관찰하고 발견하는',
+ '자기이해':'자신을 들여다보고 다스리는',
+ '논리수학':'논리적으로 따지고 푸는',
+ '신체조작':'손으로 만들고 다루는',
+ '언어':'말과 글로 표현하는',
+ '구상':'머릿속 이미지를 그려내는',
+};
+
+/* ─────────── 데이터 읽기 ─────────── */
+const q = new URLSearchParams(location.search);
+const NAME = q.get('name') || '우리 아이';
+const GRADE = q.get('grade') || '';
+const DATE = q.get('d1') || '';
+const typesRaw = q.get('types') || '';
+const TYPES = typesRaw ? decodeURIComponent(typesRaw).split(',').map(s=>s.trim()) : [];
+
+const app = document.getElementById('app');
+
+if(TYPES.length !== 10 || TYPES.some(t=>!P[t])){
+  app.innerHTML = `
+    <div class="nodata">
+      <h2>📄 잠재력 별자리 지도</h2>
+      <p>지문 검사 데이터가 없습니다.<br>지문 기록지에서 열 손가락 유형을 모두 선택한 뒤,<br><b style="color:var(--gold-soft)">"📄 결과 보고서 만들기"</b> 버튼을 눌러 이 페이지를 열어주세요.</p>
+      <div class="btn-row">
+        <button class="btn btn-gold" onclick="location.search='?name=지우&grade=초3 / 10세&d1=2026.06.12&types='+encodeURIComponent('환형두형문,반기문,반기문,반기문,반기문,정기문,텐트호형문,공작눈,환형두형문,정기문')">✨ 샘플 보고서 미리보기</button>
+      </div>
+    </div>`;
+}else{
+  render();
+}
+
+function render(){
+  const data = FINGERS.map((f,i)=>({...f, type:TYPES[i], p:P[TYPES[i]]}));
+
+  /* 페르소나 집계 */
+  const counts = {};
+  data.forEach(d=>{ counts[d.type]=(counts[d.type]||0)+1; });
+  const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const top3 = sorted.slice(0,3);
+  const domType = sorted[0][0], subType = sorted[1] ? sorted[1][0] : sorted[0][0];
+
+  /* 별 배경 */
+  let stars='';
+  for(let i=0;i<26;i++){
+    stars += `<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${(Math.random()*3).toFixed(1)}s"></i>`;
+  }
+
+  /* 지문 + 별자리 표지 아트 (SVG) */
+  let ridges='';
+  for(let i=0;i<26;i++){
+    const rx=14+i*10.5, ry=10+i*8, rot=(i%2? -4:3)+i*0.4;
+    const dash = i%3===0 ? `stroke-dasharray="${30+i*8} ${10+i*2}"` : '';
+    ridges += `<ellipse cx="300" cy="180" rx="${rx}" ry="${ry}" transform="rotate(${rot} 300 180)"
+      fill="none" stroke="#D9C49A" stroke-opacity="${(0.55-i*0.012).toFixed(2)}" stroke-width="1.1" ${dash}/>`;
+  }
+  const pts=[[210,120],[280,90],[355,110],[420,150],[390,220],[320,250],[240,235],[200,180],[300,165],[360,185]];
+  const edges=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,0],[1,8],[8,9],[9,4],[8,5]];
+  let consts = edges.map(([a,b])=>`<line x1="${pts[a][0]}" y1="${pts[a][1]}" x2="${pts[b][0]}" y2="${pts[b][1]}" stroke="#F1E2C2" stroke-opacity=".55" stroke-width="1"/>`).join('');
+  consts += pts.map(p=>`
+      <circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#F4B26A" opacity=".35" filter="url(#glow)"/>
+      <circle cx="${p[0]}" cy="${p[1]}" r="2.6" fill="#FFE9C2"/>`).join('');
+  const coverArt = `
+    <svg viewBox="0 0 600 360" style="width:min(520px,92%); height:auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="지문 별자리">
+      <defs>
+        <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+          <feGaussianBlur stdDeviation="5"/>
+        </filter>
+        <radialGradient id="haze" cx="50%" cy="48%">
+          <stop offset="0%" stop-color="rgba(244,178,106,.16)"/>
+          <stop offset="60%" stop-color="rgba(143,212,198,.06)"/>
+          <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="300" cy="180" rx="290" ry="180" fill="url(#haze)"/>
+      <g>${ridges}</g>
+      <g>${consts}</g>
+    </svg>`;
+
+  /* 표지 */
+  let html = `
+  <div class="cover">
+    <div class="stars">${stars}</div>
+    ${coverArt}
+    <h1 class="serif"><b>${NAME}</b>의 잠재력 별자리 지도</h1>
+    <div class="sub">10개의 지문으로 풀어보는 우리 아이 다중지능과 성향 분석</div>
+    <div class="sub2">아이만의 고유한 소우주를 이해하는 첫걸음</div>
+    <div class="meta">${[GRADE, DATE?('검사일 '+DATE):''].filter(Boolean).join(' · ') || 'AI속독해 지문 적성검사'}</div>
+  </div>`;
+
+  /* 기질 대시보드 */
+  const maxC = sorted[0][1];
+  html += `
+  <section>
+    <div class="shead"><h2 class="serif">At a Glance: ${NAME}의 기질 대시보드</h2>
+    <div class="sd">열 손가락에 나타난 지문 유형의 분포입니다. 비중이 클수록 ${NAME}의 삶 전반에 강하게 드러나는 기질입니다.</div></div>
+    <div class="dash">
+      <div class="pcount">
+        ${sorted.map(([t,c])=>`
+          <div class="pc-row">
+            <div class="pc-label" style="background:${P[t].col}">${P[t].name}<small>(${t})</small></div>
+            <div class="pc-bar"><div class="pc-fill" style="width:${c/10*100}%; background:${P[t].col}"></div></div>
+            <div class="pc-n">${c}개</div>
+          </div>`).join('')}
+      </div>
+      <div class="top-cards">
+        ${top3.map(([t,c])=>`
+          <div class="top-card" style="border-color:${P[t].col}">
+            <div class="tt">${P[t].label} <b>(${c*10}%)</b></div>
+            <div class="td">${P[t].desc}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+  </section>`;
+
+  /* 엄지 (자아와 관계) */
+  const L0=data[0], R0=data[5];
+  html += `
+  <section>
+    <div class="shead"><h2 class="serif">자아와 관계 (Thumbs)</h2>
+    <div class="sd">두 엄지는 아이의 가장 기본적인 자아와 대인 태도를 보여줍니다.</div></div>
+    <div class="thumbs">
+      <div class="thumb-card">
+        <div class="ic">🫶</div>
+        <div class="pos">[왼손 엄지 — 인간친화 / 전두엽]</div>
+        <div class="pn">성향: ${L0.p.name}</div>
+        <div class="ty">지문 유형 — ${L0.type}</div>
+        <p>${L0.p.desc}</p>
+      </div>
+      <div class="thumb-card">
+        <div class="ic">💛</div>
+        <div class="pos">[오른손 엄지 — 자기성찰 / 전두엽]</div>
+        <div class="pn">성향: ${R0.p.name}</div>
+        <div class="ty">지문 유형 — ${R0.type}</div>
+        <p>${R0.p.desc}</p>
+      </div>
+    </div>
+    <div class="frame-note">사람을 대할 때는 <b style="color:var(--gold)">${L0.p.name}</b>의 모습으로, 자기 자신을 대할 때는 <b style="color:var(--gold)">${R0.p.name}</b>의 모습으로 살아가는 아이입니다.</div>
+  </section>`;
+
+  /* 우뇌 / 좌뇌 */
+  const rSide = data.filter(d=>d.side==='R');
+  const lSide = data.filter(d=>d.side==='L');
+  const fingerRow = d => `
+    <div class="fr">
+      <div class="fi">${d.pos}<small>${d.intel} 지능 · ${d.brain}</small></div>
+      <div class="ft" style="color:${d.p.col}; border-color:${d.p.col}">${d.p.name}<small>${d.type}</small></div>
+      <p><b style="color:var(--gold)">[${d.intel} 지능]</b> ${INTEL_CLAUSE[d.intel]} 영역에서 ${d.p.clause}.</p>
+    </div>`;
+  html += `
+  <section>
+    <div class="shead"><h2 class="serif">생각의 탄생 (우뇌 영역 · 왼손)</h2>
+    <div class="sd">상상력, 감각, 직관을 담당하는 우뇌 영역입니다.</div></div>
+    <div class="fr-box">${rSide.map(fingerRow).join('')}</div>
+  </section>
+  <section>
+    <div class="shead"><h2 class="serif">실행과 표현 (좌뇌 영역 · 오른손)</h2>
+    <div class="sd">분석, 언어, 실행을 담당하는 좌뇌 영역입니다.</div></div>
+    <div class="fr-box">${lSide.map(fingerRow).join('')}</div>
+  </section>`;
+
+  /* 양육 나침반 */
+  const doList = [...new Set([domType, subType, L0.type])].slice(0,3);
+  const dontList = [...new Set([domType, subType])].slice(0,2);
+  html += `
+  <section>
+    <div class="shead"><h2 class="serif">양육자 나침반: 잠재력을 극대화하는 소통법</h2>
+    <div class="sd">${NAME}에게 가장 많이 나타난 기질을 바탕으로 한 맞춤 가이드입니다.</div></div>
+    <div class="dd-grid">
+      <div class="dd do">
+        <h3>DO — 이렇게 이끌어주세요</h3>
+        <ul>${doList.map(t=>`<li><b>${P[t].name}</b> · ${P[t].do}</li>`).join('')}</ul>
+      </div>
+      <div class="dd dont">
+        <h3>DON'T — 이것만은 피해주세요</h3>
+        <ul>${dontList.map(t=>`<li><b>${P[t].name}</b> · ${P[t].dont}</li>`).join('')}</ul>
+      </div>
+    </div>
+  </section>`;
+
+  /* 추천 활동 — 상위 기질 4종 (중복 제거) */
+  const actTypes = [...new Set(sorted.map(s=>s[0]))].slice(0,4);
+  while(actTypes.length<4) actTypes.push(actTypes[actTypes.length-1]);
+  html += `
+  <section>
+    <div class="shead"><h2 class="serif">잠재력을 깨우는 스위치: 맞춤형 추천 활동</h2>
+    <div class="sd">기질 분포 상위 유형에 맞춘 활동입니다. 즐거움이 우선, 성과는 그 다음입니다.</div></div>
+    <div class="acts">
+      ${[...new Set(actTypes)].map(t=>`
+        <div class="act">
+          <div class="ai">${P[t].act.i}</div>
+          <div class="at">[${P[t].act.t}]</div>
+          <p>${P[t].act.d}</p>
+        </div>`).join('')}
+    </div>
+  </section>`;
+
+  /* 맺음말 */
+  html += `
+  <section class="outro">
+    <div class="big serif">가장 훌륭한 나침반은 '부모님의 여유와 이해'입니다.</div>
+    <p>${NAME}는 정해진 길을 걷기보다, 자신만의 색깔로 새로운 길을 만들어 갈 가능성을 품고 있습니다.
+    때로는 그 과정이 낯설 수 있지만, 부모님께서 가장 든든한 지지자가 되어 그 다름을 즐겨주세요.
+    아이의 고유한 소우주는 이미 아름답게 빛나기 시작했습니다.</p>
+  </section>
+  <div class="btn-row">
+    <button class="btn btn-ghost" onclick="history.back()">← 지문 기록지로</button>
+    <button class="btn btn-gold" id="pdfBtn" onclick="makePdf()">📥 PDF 파일로 저장 (자동 다운로드)</button>
+  </div>
+  <footer>본 보고서는 지문 유형 기반의 성향 참고 자료이며, 아이를 이해하는 출발점으로 활용해 주세요. · AI속독해</footer>`;
+
+  app.innerHTML = html;
+}
+
+/* ─────────── 인쇄: 한 섹션 = 한 페이지 자동 맞춤 ───────────
+   A4 가로(여백 0) 한 페이지 = 1122 x 793 CSS px.
+   인쇄 직전에 각 섹션의 실제 높이를 재서, 페이지보다 크면 그 섹션만 축소하고
+   남는 공간은 위아래로 나눠 세로 중앙에 배치한다. */
+const PRINT_PAGE_H = 793, PRINT_PAGE_W = 1022, PRINT_SAFE = 24;
+function fitForPrint(){
+  document.body.classList.add('printing');
+  const els = document.querySelectorAll('.cover, section');
+  els.forEach(el=>{ el.style.zoom=''; el.style.width=''; el.style.marginTop=''; el.style.marginBottom=''; });
+  const avail = PRINT_PAGE_H - PRINT_SAFE*2;
+  els.forEach(el=>{
+    /* 실제 렌더링 높이(getBoundingClientRect)를 기준으로 확대·축소를 수렴 */
+    let s = 1;
+    el.style.zoom = 1;
+    el.style.width = PRINT_PAGE_W + 'px';
+    for(let i=0;i<6;i++){
+      const r = el.getBoundingClientRect().height;
+      let next = s * (avail / r);
+      next = Math.max(0.55, Math.min(1.6, next));
+      el.style.zoom = next;
+      el.style.width = (PRINT_PAGE_W / next) + 'px';
+      if(Math.abs(next - s) < 0.005){ s = next; break; }
+      s = next;
+    }
+    /* 안전장치: 그래도 페이지를 넘으면 강제로 더 축소 */
+    let r = el.getBoundingClientRect().height;
+    if(r > PRINT_PAGE_H - 12){
+      s = s * (PRINT_PAGE_H - 16) / r;
+      el.style.zoom = s;
+      el.style.width = (PRINT_PAGE_W / s) + 'px';
+      r = el.getBoundingClientRect().height;
+    }
+    const top = Math.max(6, (PRINT_PAGE_H - r) / 2);
+    el.style.marginTop = (top / s) + 'px';
+    el.style.marginBottom = '0px';
+  });
+}
+function unfitForPrint(){
+  document.body.classList.remove('printing');
+  document.querySelectorAll('.cover, section').forEach(el=>{
+    el.style.zoom=''; el.style.width=''; el.style.marginTop=''; el.style.marginBottom='';
+  });
+}
+function doPrint(){
+  fitForPrint();
+  setTimeout(()=>{ window.print(); }, 80);
+}
+window.addEventListener('beforeprint', fitForPrint);
+window.addEventListener('afterprint', unfitForPrint);
+
+/* ─────────── PDF 직접 생성 (브라우저 인쇄 미사용) ───────────
+   각 섹션을 이미지로 떠서 가로 슬라이드 한 장에 하나씩 배치.
+   브라우저 인쇄 설정(방향/배경/여백)과 무관하게 항상 동일한 PDF가 나온다. */
+async function makePdf(){
+  if(!(window.jspdf && window.html2canvas)){
+    alert('PDF 변환 도구를 불러오지 못했습니다. 인터넷 연결 상태에서 다시 시도해 주세요.');
+    return;
+  }
+  const btn = document.getElementById('pdfBtn');
+  const orig = btn.textContent;
+  btn.disabled = true;
+
+  const PW = 1280, PH = 800, MX = 46, MY = 30;
+  const targetRatio = (PH - MY*2) / (PW - MX*2);
+  const els = [...document.querySelectorAll('.cover, section')];
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({orientation:'landscape', unit:'px', format:[PW, PH]});
+
+  try{
+    for(let i=0; i<els.length; i++){
+      btn.textContent = '📥 PDF 생성 중... (' + (i+1) + '/' + els.length + ')';
+      const el = els[i];
+      const prevW = el.style.width;
+
+      const widths = [1180, 1020, 900, 800];
+      let chosen = widths[0];
+      for(const w of widths){
+        el.style.width = w + 'px';
+        const h = el.offsetHeight;
+        chosen = w;
+        if(h / w >= targetRatio * 0.92) break;
+      }
+      el.style.width = chosen + 'px';
+
+      const canvas = await html2canvas(el, {backgroundColor:null, scale:1.7, useCORS:true, logging:false});
+      el.style.width = prevW;
+
+      const iw = canvas.width, ih = canvas.height;
+      const s = Math.min((PW - MX*2)/iw, (PH - MY*2)/ih);
+      const dw = iw*s, dh = ih*s;
+
+      if(i > 0) pdf.addPage([PW, PH], 'landscape');
+      pdf.setFillColor(11, 21, 48);
+      pdf.rect(0, 0, PW, PH, 'F');
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.93), 'JPEG', (PW-dw)/2, (PH-dh)/2, dw, dh);
+    }
+    pdf.save((NAME || '학생') + '_잠재력_별자리지도.pdf');
+  }catch(err){
+    alert('PDF 생성 중 오류가 발생했습니다: ' + err.message);
+  }finally{
+    btn.disabled = false;
+    btn.textContent = orig;
+  }
+}
+</script>
+</body>
+</html>
