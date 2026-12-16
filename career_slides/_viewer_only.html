@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>계열별 진로 가이드 · AI속독해</title>
+<link rel="icon" href="head.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<style>
+:root{--ivory:#F8F5EF;--card:#FFFFFF;--em:#1F5C4A;--gold:#C9A86A;--ink:#2E2E2E;--line:#E6DFD2}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--ivory);color:var(--ink);min-height:100vh}
+header{max-width:1200px;margin:0 auto;padding:28px 20px 8px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{font-size:13px;letter-spacing:.18em;color:var(--gold);font-weight:700}
+h1{font-size:28px;font-weight:800;margin-top:6px}
+h1 span{color:var(--em)}
+.back{font-size:14px;color:var(--em);text-decoration:none;border:1px solid var(--em);padding:8px 14px;border-radius:999px}
+.tabs{max-width:1200px;margin:16px auto 0;padding:0 20px;display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 18px;border-radius:999px;font:inherit;font-size:15px;font-weight:500;cursor:pointer;transition:.15s}
+.tab:hover{border-color:var(--gold)}
+.tab.on{background:var(--em);border-color:var(--em);color:#fff;font-weight:700}
+.tab.rec::after{content:"추천";margin-left:6px;font-size:11px;background:var(--gold);color:#fff;padding:2px 7px;border-radius:999px;vertical-align:2px}
+.stage{max-width:1200px;margin:18px auto 0;padding:0 20px}
+.frame{position:relative;background:var(--card);border-radius:18px;box-shadow:0 10px 30px rgba(60,50,30,.10);overflow:hidden;aspect-ratio:16/9}
+.frame img{width:100%;height:100%;object-fit:contain;display:block;user-select:none}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:none;background:rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(0,0,0,.15);font-size:22px;color:var(--em);cursor:pointer}
+.nav:disabled{opacity:.25;cursor:default}
+.prev{left:14px}.next{right:14px}
+.bar{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 0;gap:12px}
+.count{font-size:14px;color:#777}
+.count b{color:var(--em)}
+.fs{font:inherit;font-size:14px;background:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--ink)}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 40px;scrollbar-width:thin}
+.thumbs img{height:64px;aspect-ratio:16/9;border-radius:6px;border:2px solid transparent;cursor:pointer;opacity:.65;flex:none;background:#fff}
+.thumbs img.on{border-color:var(--gold);opacity:1}
+@media (max-width:640px){h1{font-size:22px}.tab{padding:8px 13px;font-size:14px}.nav{width:38px;height:38px;font-size:18px}.thumbs img{height:46px}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="brand">AI속독해 · 지문 진로 가이드</div>
+    <h1>계열별 <span>진로 · 진학</span> 가이드</h1>
+  </div>
+  <a class="back" href="javascript:history.back()">← 돌아가기</a>
+</header>
+
+<nav class="tabs" id="tabs"></nav>
+
+<main class="stage">
+  <div class="frame" id="frame">
+    <img id="slide" alt="">
+    <button class="nav prev" id="prev" aria-label="이전">‹</button>
+    <button class="nav next" id="next" aria-label="다음">›</button>
+  </div>
+  <div class="bar">
+    <div class="count" id="count"></div>
+    <button class="fs" id="fs">전체 화면</button>
+  </div>
+  <div class="thumbs" id="thumbs"></div>
+</main>
+
+<script>
+const G=[
+ {id:'medical',name:'의약·보건',n:14},
+ {id:'eng',name:'공학',n:15},
+ {id:'sci',name:'자연과학',n:13},
+ {id:'hum',name:'인문·사회',n:11},
+ {id:'biz',name:'경영·경제',n:14},
+ {id:'edu',name:'교육',n:12},
+ {id:'art',name:'예체능',n:14}
+];
+const q=new URLSearchParams(location.search);
+// ?g=eng 으로 계열 지정, ?rec=eng,sci 로 추천 표시
+const rec=(q.get('rec')||'').split(',').filter(Boolean);
+let g=G.find(x=>x.id===q.get('g'))||G.find(x=>x.id===rec[0])||G[0], i=0;
+const $=id=>document.getElementById(id);
+const src=(gid,k)=>`career_slides/${gid}/${String(k+1).padStart(2,'0')}.webp`;
+
+function tabs(){
+  $('tabs').innerHTML=G.map(x=>`<button class="tab${x===g?' on':''}${rec.includes(x.id)?' rec':''}" data-g="${x.id}">${x.name}</button>`).join('');
+  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{g=G.find(x=>x.id===b.dataset.g);i=0;history.replaceState(null,'','?'+new URLSearchParams({...Object.fromEntries(q),g:g.id}));render(true)});
+}
+function render(all){
+  if(all){tabs();$('thumbs').innerHTML=Array.from({length:g.n},(_,k)=>`<img loading="lazy" src="${src(g.id,k)}" data-k="${k}" alt="">`).join('');
+    document.querySelectorAll('#thumbs img').forEach(t=>t.onclick=()=>{i=+t.dataset.k;render()});}
+  $('slide').src=src(g.id,i); $('slide').alt=`${g.name} ${i+1}장`;
+  $('count').innerHTML=`${g.name} · <b>${i+1}</b> / ${g.n}`;
+  $('prev').disabled=i===0; $('next').disabled=i===g.n-1;
+  document.querySelectorAll('#thumbs img').forEach((t,k)=>t.classList.toggle('on',k===i));
+  const on=document.querySelector('#thumbs img.on'); on&&(on.parentNode.scrollLeft=on.offsetLeft-on.parentNode.offsetLeft-on.parentNode.clientWidth/2+on.clientWidth/2);
+  if(i+1<g.n) new Image().src=src(g.id,i+1);
+}
+const go=d=>{const k=i+d;if(k>=0&&k<g.n){i=k;render()}};
+$('prev').onclick=()=>go(-1); $('next').onclick=()=>go(1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
+let sx=null;$('frame').addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+$('frame').addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)go(dx<0?1:-1);sx=null});
+$('fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('frame').requestFullscreen();
+render(true);
+</script>
+</body>
+</html>
